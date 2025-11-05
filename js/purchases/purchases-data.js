@@ -73,7 +73,7 @@ async function loadCategoriesForAchat() {
             return;
         }
         
-        const response = await apiCall('/categories.php?type=depense');
+        const response = await apiCall('/categories.php');
         if (response.success && response.data) {
             // Vider le select
             select.innerHTML = '<option value="">Sélectionner une catégorie</option>';
@@ -341,7 +341,7 @@ async function loadAchatsCategories() {
         `;
         
         // Charger les catégories depuis l'API
-        const response = await apiCall('/categories.php?type=depense');
+        const response = await apiCall('/categories.php');
         if (response.success && response.data) {
             renderCategoriesList(response.data);
         } else {

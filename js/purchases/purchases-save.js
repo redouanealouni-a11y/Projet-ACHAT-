@@ -46,6 +46,7 @@ async function saveAchat(continueAfter = false) {
             cletypedocument: 'facture_achat',
             cletiers: formData.fournisseur_id || null,
             clecompte: formData.compte_id || null, // Nullable - pas obligatoire pour l'achat
+            idcategorie: formData.categorie_id || null, // Catégorie de la pièce d'achat
             label: formData.description || formData.reference || 'Achat',
             date: formData.date_facture || new Date().toISOString().split('T')[0],
             dateecheance: formData.date_echeance || null, // Date d'échéance

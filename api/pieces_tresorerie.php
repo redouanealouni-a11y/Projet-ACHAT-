@@ -196,10 +196,10 @@ function createPiece($db, $data) {
     
     // ✅ SQL avec colonnes exactes (minuscules pour PostgreSQL)
     $sql = "INSERT INTO pieces_tresorerie (
-        cletypedocument, cletiers, clecompte, label, date, dateecheance, datepaiement,
+        cletypedocument, cletiers, clecompte, idcategorie, label, date, dateecheance, datepaiement,
         montantht, tauxtva, totaltva, montantttc, remise, timbre,
         payement, note, noteinterne, reference, motscles, cleetatdocument
-    ) VALUES (:cletypedocument, :cletiers, :clecompte, :label, :date, :dateecheance, :datepaiement,
+    ) VALUES (:cletypedocument, :cletiers, :clecompte, :idcategorie, :label, :date, :dateecheance, :datepaiement,
               :montantht, :tauxtva, :totaltva, :montantttc, :remise, :timbre,
               :payement, :note, :noteinterne, :reference, :motscles, :cleetatdocument) 
               RETURNING cledocument";
@@ -210,6 +210,7 @@ function createPiece($db, $data) {
         ':cletypedocument' => $data['cletypedocument'] ?? 'facture_achat',
         ':cletiers' => $data['cletiers'] ?? null,
         ':clecompte' => $data['clecompte'] ?? null,
+        ':idcategorie' => $data['idcategorie'] ?? null,
         ':label' => $data['label'],
         ':date' => $data['date'] ?? date('Y-m-d'),
         ':dateecheance' => $data['dateecheance'] ?? null,
