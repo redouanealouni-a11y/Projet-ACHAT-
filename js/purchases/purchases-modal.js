@@ -36,9 +36,23 @@ function openAchatModal(achatId = null) {
             : '<i class="fas fa-shopping-cart"></i> Nouvel Achat';
     }
     
-    // Charger les données si c'est une modification
+    // Configurer les boutons selon le mode
+    const btnSave = document.getElementById('btn-save-achat');
+    const btnUpdate = document.getElementById('btn-update-achat');
+    
     if (achatId) {
+        // Mode édition
+        btnSave.style.display = 'none';
+        btnUpdate.style.display = 'inline-block';
+        editingId = achatId; // Stocker l'ID pour la sauvegarde
+        
+        // Charger les données de l'achat
         loadAchatForEdit(achatId);
+    } else {
+        // Mode ajout
+        btnSave.style.display = 'inline-block';
+        btnUpdate.style.display = 'none';
+        editingId = null;
     }
     
     // Charger les listes déroulantes
@@ -58,6 +72,13 @@ function openAchatModal(achatId = null) {
     initializePaymentTab();
     
     console.log('✅ Modal achat ouverte');
+}
+
+/**
+ * Alias pour compatibilité avec les autres fichiers
+ */
+function openPurchaseModal(achatId = null) {
+    return openAchatModal(achatId);
 }
 
 // Exposer les fonctions pour les onglets
@@ -187,51 +208,63 @@ function switchAchatTab(tabName) {
  */
 async function loadAchatForEdit(achatId) {
     try {
-        const response = await apiCall(`/transactions.php?id=${achatId}&type=achat`);
+        console.log('🔄 Chargement des données d\'achat pour édition:', achatId);
+        
+        // Utiliser l'API pieces_tresorerie.php pour récupérer les données
+        const response = await apiCall(`pieces_tresorerie.php?action=get_achat&id=${achatId}`);
+        
         if (response.success && response.data) {
             const achat = response.data;
+            console.log('✅ Données d\'achat chargées:', achat);
             
             // Remplir le formulaire avec les données existantes
             prefillAchatForm(achat);
-            console.log('✅ Données achat chargées pour modification');
+            console.log('✅ Formulaire pré-rempli pour modification');
+        } else {
+            throw new Error('Achat non trouvé');
         }
     } catch (error) {
         console.error('❌ Erreur lors du chargement des données achat:', error);
-        showNotification('Erreur lors du chargement des données', 'error');
+        showNotification('Erreur lors du chargement des données: ' + error.message, 'error');
     }
 }
 
 /**
- * Remplit le formulaire avec les données d'un achat
+ * Remplit le formulaire avec les données d'un achat (pieces_tresorerie)
  * @param {Object} achatData 
  */
 function prefillAchatForm(achatData) {
-    // Informations principales
-    if (achatData.fournisseur_id) {
-        document.getElementById('achat-fournisseur').value = achatData.fournisseur_id;
+    console.log('🔄 Pré-remplissage du formulaire avec:', achatData);
+    
+    // Informations principales (mapping avec la table pieces_tresorerie)
+    if (achatData.cletiers) {
+        document.getElementById('achat-fournisseur').value = achatData.cletiers;
     }
     if (achatData.reference) {
         document.getElementById('achat-reference').value = achatData.reference;
     }
-    if (achatData.description) {
-        document.getElementById('achat-description').value = achatData.description;
+    if (achatData.label) {
+        document.getElementById('achat-description').value = achatData.label;
     }
-    if (achatData.montant_ttc) {
-        document.getElementById('achat-montant-ttc').value = achatData.montant_ttc;
+    if (achatData.montantttc) {
+        document.getElementById('achat-montant-ttc').value = achatData.montantttc;
     }
-    if (achatData.date_facture) {
-        document.getElementById('achat-date-facture').value = achatData.date_facture;
+    if (achatData.date) {
+        document.getElementById('achat-date-facture').value = achatData.date;
     }
-    if (achatData.date_echeance) {
-        document.getElementById('achat-date-echeance').value = achatData.date_echeance;
+    if (achatData.dateecheance) {
+        document.getElementById('achat-date-echeance').value = achatData.dateecheance;
     }
     
     // Informations financières
-    if (achatData.montant_ht) {
-        document.getElementById('achat-montant-ht').value = achatData.montant_ht;
+    if (achatData.montantht) {
+        document.getElementById('achat-montant-ht').value = achatData.montantht;
     }
-    if (achatData.taux_tva) {
-        document.getElementById('achat-taux-tva').value = achatData.taux_tva;
+    if (achatData.tauxtva) {
+        document.getElementById('achat-taux-tva').value = achatData.tauxtva;
+    }
+    if (achatData.totaltva) {
+        document.getElementById('achat-tva-display').textContent = formatAmount(achatData.totaltva) + ' €';
     }
     if (achatData.remise) {
         document.getElementById('achat-remise').value = achatData.remise;
@@ -241,17 +274,45 @@ function prefillAchatForm(achatData) {
     }
     
     // Paiement
-    if (achatData.mode_paiement) {
-        document.getElementById('achat-mode-paiement').value = achatData.mode_paiement;
+    if (achatData.payement) {
+        document.getElementById('achat-mode-paiement').value = achatData.payement;
     }
-    if (achatData.compte_id) {
-        document.getElementById('achat-compte').value = achatData.compte_id;
+    if (achatData.clecompte) {
+        document.getElementById('achat-compte').value = achatData.clecompte;
     }
-    if (achatData.statut_paiement) {
-        document.getElementById('achat-statut').value = achatData.statut_paiement;
+    if (achatData.cleetatdocument) {
+        document.getElementById('achat-statut').value = achatData.cleetatdocument;
     }
     
+    // Notes et documents
+    if (achatData.note) {
+        document.getElementById('achat-notes-internes').value = achatData.note;
+    }
+    if (achatData.noteinterne) {
+        document.getElementById('achat-mots-cles').value = achatData.noteinterne;
+    }
+    
+    // Mettre à jour les calculs financiers
+    calculateFinancialsFromTTC();
+    syncTTCBetweenTabs();
+    
+    // Mettre à jour le récapitulatif
     updateAchatRecap();
+    
+    console.log('✅ Formulaire pré-rempli avec succès');
+}
+
+/**
+ * Formater un montant (version adaptée pour les achats)
+ * @param {number} amount 
+ * @returns {string}
+ */
+function formatAmount(amount) {
+    if (!amount) return '0,00';
+    return parseFloat(amount).toLocaleString('fr-FR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).replace(/\s/g, '');
 }
 
 // ✅ SUPPRIMÉ: L'export global de loadCategoryData a été supprimé

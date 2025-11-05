@@ -730,12 +730,34 @@ function formatModePaiement(modePaiement) {
 }
 
 /**
- * Édite un achat
+ * Édite un achat - VERSION COMPLÈTE
  */
-function editAchat(id) {
+async function editAchat(id) {
     console.log('✏️ Édition achat:', id);
-    // TODO: Implémenter l'édition
-    alert(`Fonction d'édition pour l'achat ${id} en cours de développement`);
+    
+    try {
+        // Afficher le spinner
+        showNotification('Chargement des données...', 'info');
+        
+        // Charger les données de l'achat depuis l'API
+        const response = await apiCall(`pieces_tresorerie.php?action=get_achat&id=${id}`);
+        
+        if (response.success && response.data) {
+            const achat = response.data;
+            console.log('✅ Données d\'achat chargées:', achat);
+            
+            // Ouvrir le modal en mode édition
+            openPurchaseModal(id, achat);
+            
+            showNotification('Données chargées pour modification', 'success');
+        } else {
+            throw new Error('Achat non trouvé');
+        }
+        
+    } catch (error) {
+        console.error('❌ Erreur lors du chargement de l\'achat:', error);
+        showNotification('Erreur lors du chargement des données: ' + error.message, 'error');
+    }
 }
 
 /**

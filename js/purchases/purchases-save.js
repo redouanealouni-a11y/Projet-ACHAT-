@@ -18,7 +18,7 @@
  * @returns {Promise<Object>} Résultat de la sauvegarde
  */
 async function saveAchat(continueAfter = false) {
-    console.log(`💾 Sauvegarde achat (continuer: ${continueAfter})...`);
+    console.log(`💾 Sauvegarde achat (continuer: ${continueAfter}, ID: ${editingId})...`);
     
     try {
         // Collecter et valider les données
@@ -65,6 +65,11 @@ async function saveAchat(continueAfter = false) {
             remise: formData.remise || 0,
             timbre: formData.timbre || 0
         };
+        
+        // ✅ CORRECTION: Ajouter l'ID pour la mise à jour
+        if (isEdit) {
+            pieceData.ClDocument = editingId;
+        }
         
         console.log('📊 Données pour pièce de trésorerie:', pieceData);
         

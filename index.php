@@ -5867,9 +5867,14 @@
                         <button type="button" class="btn btn-secondary" onclick="closeAchatModal()">
                             <i class="fas fa-times mr-2"></i>Annuler
                         </button>
-                        <button type="submit" class="btn btn-primary btn-large">
-                            <i class="fas fa-save mr-2"></i>Enregistrer & Fermer
-                        </button>
+                        <div class="flex gap-2">
+                            <button type="submit" class="btn btn-primary btn-large" id="btn-save-achat" style="display: inline-block;">
+                                <i class="fas fa-save mr-2"></i>Enregistrer & Fermer
+                            </button>
+                            <button type="button" class="btn btn-success btn-large" id="btn-update-achat" style="display: none;" onclick="saveAchatFromForm(event)">
+                                <i class="fas fa-edit mr-2"></i>Enregistrer la modification
+                            </button>
+                        </div>
                     </div>
                 </div>
             </form>
