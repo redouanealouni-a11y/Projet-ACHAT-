@@ -184,17 +184,68 @@ function createAchat($db, $data) {
  * Créer la pièce de trésorerie
  */
 function createPiece($db, $data) {
-    // ✅ CORRECTION: Validation des données avant insertion
+    // ✅ CORRECTION: Validation renforcée de toutes les données
+    $validationErrors = [];
+    
+    // Validation label
     if (empty($data['label'])) {
-        throw new Exception("Le champ 'label' est obligatoire");
+        $validationErrors[] = "Le champ 'label' est obligatoire";
     }
     
+    // Validation montant
     $montantttc = floatval($data['montantttc'] ?? 0);
     if ($montantttc <= 0) {
-        throw new Exception("Le champ 'montantttc' doit être supérieur à 0");
+        $validationErrors[] = "Le champ 'montantttc' doit être supérieur à 0";
     }
     
-    // ✅ SQL avec colonnes exactes (minuscules pour PostgreSQL)
+    // ✅ CORRECTION: Validation stricte de idcategorie
+    $idcategorie = $data['idcategorie'] ?? null;
+    
+    if (!empty($idcategorie)) {
+        // Vérifier si c'est une valeur hardcodée (problème fréquent)
+        $valeursHardcodees = ['FOURNITURE', 'EQUIPEMENT', 'MAINTENANCE', 'SERVICES', 'TRAVAUX', 'CONSOMMABLE', 'AUTRES'];
+        
+        if (in_array($idcategorie, $valeursHardcodees)) {
+            $validationErrors[] = "❌ ERREUR: Valeur de catégorie invalide ('$idcategorie') - Cette valeur n'existe pas dans la base de données";
+            error_log("❌ [CORRECTION PHP] Valeur hardcodée détectée: $idcategorie");
+            $idcategorie = null; // Forcer à NULL pour éviter l'erreur SQL
+        }
+        
+        // Vérifier si l'ID existe réellement dans la base
+        if ($idcategorie && !empty($idcategorie)) {
+            try {
+                $stmt = $db->prepare("SELECT id FROM categories_pieces_achat WHERE id = ? AND actif = true");
+                $stmt->execute([$idcategorie]);
+                $exists = $stmt->fetchColumn();
+                
+                if (!$exists) {
+                    $validationErrors[] = "❌ ERREUR: Catégorie '$idcategorie' n'existe pas dans la base ou n'est pas active";
+                    error_log("❌ [CORRECTION PHP] Catégorie non existante: $idcategorie");
+                    $idcategorie = null; // Forcer à NULL
+                } else {
+                    error_log("✅ [CORRECTION PHP] Catégorie validée: $idcategorie");
+                }
+            } catch (Exception $e) {
+                error_log("⚠️ [CORRECTION PHP] Erreur lors de la validation de catégorie: " . $e->getMessage());
+                $idcategorie = null; // En cas d'erreur, forcer à NULL
+            }
+        }
+    }
+    
+    // Lancer exception s'il y a des erreurs critiques
+    if (!empty($validationErrors)) {
+        $errorMessage = implode('; ', $validationErrors);
+        error_log("❌ [CORRECTION PHP] Erreurs de validation: " . $errorMessage);
+        throw new Exception($errorMessage);
+    }
+    
+    // ✅ CORRECTION: Logs détaillés pour debug
+    error_log("🔍 [CORRECTION PHP] === DÉBUT CREATE PIECE ===");
+    error_log("🔍 [CORRECTION PHP] Données reçues: " . json_encode($data));
+    error_log("🔍 [CORRECTION PHP] idcategorie final: " . ($idcategorie ?: 'NULL'));
+    error_log("🔍 [CORRECTION PHP] Montant TTC: " . $montantttc);
+    
+    // ✅ CORRECTION: SQL avec validation de idcategorie
     $sql = "INSERT INTO pieces_tresorerie (
         cletypedocument, cletiers, clecompte, idcategorie, label, date, dateecheance, datepaiement,
         montantht, tauxtva, totaltva, montantttc, remise, timbre,
@@ -204,13 +255,16 @@ function createPiece($db, $data) {
               :payement, :note, :noteinterne, :reference, :motscles, :cleetatdocument) 
               RETURNING cledocument";
     
+    error_log("🔍 [CORRECTION PHP] Requête SQL: " . $sql);
+    
     $stmt = $db->prepare($sql);
     
+    // ✅ CORRECTION: Paramètres avec idcategorie validée
     $params = [
         ':cletypedocument' => $data['cletypedocument'] ?? 'facture_achat',
         ':cletiers' => $data['cletiers'] ?? null,
         ':clecompte' => $data['clecompte'] ?? null,
-        ':idcategorie' => $data['idcategorie'] ?? null,
+        ':idcategorie' => $idcategorie, // ✅ Utiliser la version validée
         ':label' => $data['label'],
         ':date' => $data['date'] ?? date('Y-m-d'),
         ':dateecheance' => $data['dateecheance'] ?? null,
@@ -229,19 +283,32 @@ function createPiece($db, $data) {
         ':cleetatdocument' => $data['cleetatdocument'] ?? 'brouillon'
     ];
     
-    $result = $stmt->execute($params);
+    error_log("🔍 [CORRECTION PHP] Paramètres: " . json_encode($params));
     
-    if (!$result) {
-        $errorInfo = $stmt->errorInfo();
-        throw new Exception('Erreur lors de l\'insertion de la pièce: ' . $errorInfo[2]);
+    try {
+        $result = $stmt->execute($params);
+        
+        if (!$result) {
+            $errorInfo = $stmt->errorInfo();
+            error_log("❌ [CORRECTION PHP] Erreur SQL: " . json_encode($errorInfo));
+            throw new Exception('Erreur lors de l\'insertion de la pièce: ' . $errorInfo[2]);
+        }
+        
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        error_log("✅ [CORRECTION PHP] Insertion réussie, ID: " . ($row['cledocument'] ?? 'INCONNU'));
+        error_log("🔍 [CORRECTION PHP] === FIN CREATE PIECE ===");
+        
+        if (!$row || !isset($row['cledocument'])) {
+            throw new Exception('Impossible de récupérer l\'ID de la pièce créée');
+        }
+        
+        return $row['cledocument'];
+        
+    } catch (Exception $e) {
+        error_log("❌ [CORRECTION PHP] Exception dans createPiece: " . $e->getMessage());
+        throw $e;
     }
-    
-    $row = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$row || !isset($row['cledocument'])) {
-        throw new Exception('Impossible de récupérer l\'ID de la pièce créée');
-    }
-    
-    return $row['cledocument'];
 }
 
 /**
@@ -719,5 +786,26 @@ function getCategories($db) {
     $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
     
     echo json_encode(['success' => true, 'data' => $categories]);
+}
+
+// ✅ CORRECTION: Fonction utilitaire pour vérifier l'état des catégories
+function checkCategoriesStatus($db) {
+    try {
+        $stmt = $db->query("SELECT COUNT(*) as total, COUNT(CASE WHEN actif = true THEN 1 END) as actives FROM categories_pieces_achat");
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        $status = [
+            'total_categories' => $result['total'],
+            'categories_actives' => $result['actives'],
+            'status' => $result['actives'] > 0 ? 'OK' : 'PROBLEME'
+        ];
+        
+        error_log("🔍 [CORRECTION PHP] Status catégories: " . json_encode($status));
+        
+        return $status;
+    } catch (Exception $e) {
+        error_log("❌ [CORRECTION PHP] Erreur lors du check catégories: " . $e->getMessage());
+        return ['status' => 'ERREUR', 'error' => $e->getMessage()];
+    }
 }
 ?>

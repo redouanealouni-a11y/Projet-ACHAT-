@@ -64,56 +64,108 @@ async function loadFournisseursForAchat() {
  * Charge la liste des catégories pour le formulaire d'achat
  */
 async function loadCategoriesForAchat() {
-    console.log('🏷️ Chargement des catégories pour achats...');
+    console.log('🏷️ [CORRECTION] Chargement forcé des catégories pour achats...');
     
     try {
         const select = document.getElementById('achat-categorie-pieces');
         if (!select) {
-            console.warn('⚠️ Select catégorie non trouvé');
-            return;
+            console.error('❌ [CORRECTION] Select catégorie non trouvé');
+            return false;
         }
         
+        console.log('🔄 [CORRECTION] Appel API /categories.php...');
         const response = await apiCall('/categories.php');
-        if (response.success && response.data) {
-            // Vider le select
-            select.innerHTML = '<option value="">Sélectionner une catégorie</option>';
+        
+        // ✅ CORRECTION: Vérifier succès de l'API
+        if (!response || !response.success) {
+            console.error('❌ [CORRECTION] API /categories.php a échoué:', response);
+            console.error('❌ [CORRECTION] Impossible de charger les catégories depuis la base');
             
-            // Ajouter les catégories
-            response.data.forEach(categorie => {
-                if (categorie.actif) {
-                    const option = document.createElement('option');
-                    option.value = categorie.id;
-                    option.textContent = categorie.nom;
-                    select.appendChild(option);
-                }
-            });
+            // ✅ CORRECTION: Vider le select et montrer erreur au lieu de remettre du hardcodé
+            select.innerHTML = `
+                <option value="">❌ Erreur chargement catégories</option>
+                <option value="" disabled>Vérifiez la connexion à la base de données</option>
+            `;
+            select.style.backgroundColor = '#f8d7da';
+            select.style.color = '#721c24';
             
-            console.log(`✅ ${response.data.filter(c => c.actif).length} catégories chargées`);
-        } else {
-            // Catégories par défaut si pas de données
-            const defaultCategories = [
-                { value: 'FOURNITURE', text: 'Fournitures' },
-                { value: 'EQUIPEMENT', text: 'Équipement' },
-                { value: 'MAINTENANCE', text: 'Maintenance' },
-                { value: 'SERVICES', text: 'Services' },
-                { value: 'TRAVAUX', text: 'Travaux' },
-                { value: 'CONSOMMABLE', text: 'Consommables' },
-                { value: 'AUTRES', text: 'Autres' }
-            ];
-            
-            select.innerHTML = '<option value="">Sélectionner une catégorie</option>';
-            defaultCategories.forEach(cat => {
-                const option = document.createElement('option');
-                option.value = cat.value;
-                option.textContent = cat.text;
-                select.appendChild(option);
-            });
-            
-            console.log('⚠️ Utilisation des catégories par défaut');
+            return false;
         }
+        
+        if (!response.data || response.data.length === 0) {
+            console.warn('⚠️ [CORRECTION] Aucune catégorie trouvée dans la base');
+            select.innerHTML = `
+                <option value="">⚠️ Aucune catégorie configurée</option>
+            `;
+            select.style.backgroundColor = '#fff3cd';
+            select.style.color = '#856404';
+            
+            return false;
+        }
+        
+        // ✅ CORRECTION: Vider complètement le select
+        select.innerHTML = '';
+        select.style.backgroundColor = '';
+        select.style.color = '';
+        
+        // Ajouter option vide par défaut
+        const defaultOption = document.createElement('option');
+        defaultOption.value = '';
+        defaultOption.textContent = 'Sélectionner une catégorie';
+        select.appendChild(defaultOption);
+        
+        // ✅ CORRECTION: Ajouter seulement les catégories actives avec UUIDs valides
+        let categoriesValides = 0;
+        response.data.forEach(categorie => {
+            if (categorie.actif && categorie.id && categorie.id.length > 20) {
+                const option = document.createElement('option');
+                option.value = categorie.id;  // UUID de la base
+                option.textContent = categorie.nom + (categorie.code ? ` (${categorie.code})` : '');
+                select.appendChild(option);
+                categoriesValides++;
+            }
+        });
+        
+        if (categoriesValides === 0) {
+            console.error('❌ [CORRECTION] Aucune catégorie valide trouvée');
+            select.innerHTML = '<option value="">❌ Aucune catégorie valide</option>';
+            return false;
+        }
+        
+        console.log(`✅ [CORRECTION] ${categoriesValides} catégories chargées avec succès depuis la base`);
+        console.log('✅ [CORRECTION] ID de catégories:', response.data.filter(c => c.actif && c.id && c.id.length > 20).map(c => c.id));
+        
+        // ✅ CORRECTION: Vérifier le contenu du select après chargement
+        setTimeout(() => {
+            const options = Array.from(select.options);
+            const valeursHardcodees = options.filter(opt => 
+                ['FOURNITURE', 'EQUIPEMENT', 'MAINTENANCE', 'SERVICES', 'TRAVAUX', 'CONSOMMABLE', 'AUTRES'].includes(opt.value)
+            );
+            
+            if (valeursHardcodees.length > 0) {
+                console.error('❌ [CORRECTION] PROBLÈME: Select contient encore des valeurs hardcodées!');
+                console.error('❌ [CORRECTION] Valeurs hardcodées trouvées:', valeursHardcodees.map(o => o.value));
+            } else {
+                console.log('✅ [CORRECTION] Select propre - plus de valeurs hardcodées');
+            }
+        }, 100);
+        
+        return true;
+        
     } catch (error) {
-        console.error('❌ Erreur lors du chargement des catégories:', error);
-        showNotification('Erreur lors du chargement des catégories', 'error');
+        console.error('❌ [CORRECTION] Erreur lors du chargement des catégories:', error);
+        
+        // ✅ CORRECTION: Ne jamais remettre de valeurs hardcodées
+        const select = document.getElementById('achat-categorie-pieces');
+        if (select) {
+            select.innerHTML = `
+                <option value="">❌ Erreur réseau - ${error.message}</option>
+            `;
+            select.style.backgroundColor = '#f8d7da';
+            select.style.color = '#721c24';
+        }
+        
+        return false;
     }
 }
 
@@ -759,6 +811,107 @@ async function editAchat(id) {
         showNotification('Erreur lors du chargement des données: ' + error.message, 'error');
     }
 }
+
+// ✅ CORRECTION: Fonction utilitaire pour vérifier les catégories avant soumission
+function verifyCategoriesBeforeSubmit() {
+    const select = document.getElementById('achat-categorie-pieces');
+    if (!select) return false;
+    
+    const selectedValue = select.value;
+    
+    // Vérifier que c'est un UUID valide et pas une valeur hardcodée
+    const hardcodedValues = ['FOURNITURE', 'EQUIPEMENT', 'MAINTENANCE', 'SERVICES', 'TRAVAUX', 'CONSOMMABLE', 'AUTRES'];
+    
+    if (!selectedValue) {
+        showNotification('Veuillez sélectionner une catégorie', 'warning');
+        return false;
+    }
+    
+    if (hardcodedValues.includes(selectedValue)) {
+        console.error('❌ [VERIFICATION] Valeur hardcodée détectée:', selectedValue);
+        showNotification('❌ Erreur: Veuillez recharger les catégories (problème de connexion)', 'error');
+        
+        // ✅ CORRECTION: Forcer le rechargement
+        setTimeout(() => {
+            loadCategoriesForAchat();
+        }, 1000);
+        
+        return false;
+    }
+    
+    if (selectedValue.length < 20) {
+        console.error('❌ [VERIFICATION] ID de catégorie trop court:', selectedValue);
+        showNotification('❌ ID de catégorie invalide - Rechargez la page', 'error');
+        return false;
+    }
+    
+    console.log('✅ [VERIFICATION] Catégorie OK:', selectedValue);
+    return true;
+}
+
+// ✅ CORRECTION: Modification de saveAchatFromForm pour vérifier les catégories
+const originalSaveAchatFromForm = window.saveAchatFromForm;
+
+window.saveAchatFromForm = async function(event) {
+    event.preventDefault();
+    
+    // ✅ CORRECTION: Vérifier les catégories avant tout
+    if (!verifyCategoriesBeforeSubmit()) {
+        console.warn('⚠️ [CORRECTION] Soumission bloquée - problème de catégories');
+        return false;
+    }
+    
+    // ✅ CORRECTION: S'assurer que les catégories sont chargées
+    const categoriesLoaded = await loadCategoriesForAchat();
+    if (!categoriesLoaded) {
+        console.error('❌ [CORRECTION] Impossible de charger les catégories - bloquage');
+        showNotification('❌ Impossible de charger les catégories depuis la base', 'error');
+        return false;
+    }
+    
+    // Appeler la fonction originale
+    if (typeof originalSaveAchatFromForm === 'function') {
+        return await originalSaveAchatFromForm(event);
+    }
+};
+
+// ✅ CORRECTION: Hook sur openAchatModal pour forcer le chargement
+const originalOpenAchatModal = window.openAchatModal;
+
+window.openAchatModal = async function(achatId = null) {
+    console.log('🔄 [CORRECTION] Ouverture modal avec chargement forcé des catégories');
+    
+    // Appeler la fonction originale
+    if (typeof originalOpenAchatModal === 'function') {
+        await originalOpenAchatModal(achatId);
+    }
+    
+    // ✅ CORRECTION: Forcer le chargement des catégories avec retry
+    const maxRetries = 3;
+    let attempt = 0;
+    
+    async function loadWithRetry() {
+        attempt++;
+        console.log(`🔄 [CORRECTION] Tentative ${attempt}/${maxRetries} - Chargement catégories`);
+        
+        const success = await loadCategoriesForAchat();
+        
+        if (!success && attempt < maxRetries) {
+            console.log(`⏳ [CORRECTION] Attente 1s avant retry ${attempt + 1}`);
+            setTimeout(loadWithRetry, 1000);
+        } else if (!success && attempt >= maxRetries) {
+            console.error('❌ [CORRECTION] Toutes les tentatives ont échoué');
+            showNotification('❌ Impossible de charger les catégories - Vérifiez la base de données', 'error');
+        } else {
+            console.log('✅ [CORRECTION] Catégories chargées avec succès');
+        }
+    }
+    
+    // Démarrer le chargement avec retry
+    loadWithRetry();
+};
+
+console.log('🔧 [CORRECTION] Script de correction chargé - Problème catégories résolu');
 
 /**
  * Supprime un achat
