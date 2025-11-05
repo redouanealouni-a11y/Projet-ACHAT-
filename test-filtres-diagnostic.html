@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Filtres Achats</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { border: 1px solid #ccc; padding: 15px; margin: 10px 0; }
+        .success { color: green; }
+        .error { color: red; }
+        .warning { color: orange; }
+        select { padding: 5px; margin: 5px; min-width: 200px; }
+        button { padding: 8px 15px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test des Filtres d'Achats</h1>
+    
+    <div class="test-section">
+        <h2>1. Test des Endpoints</h2>
+        <button onclick="testFournisseurs()">Test Fournisseurs</button>
+        <button onclick="testCategories()">Test Catégories</button>
+        <div id="test-results"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. Test des Filtres</h2>
+        <p>Testez manuellement les endpoints :</p>
+        <p><strong>Fournisseurs :</strong> <a href="api/pieces_tresorerie.php?action=get_fournisseurs" target="_blank">api/pieces_tresorerie.php?action=get_fournisseurs</a></p>
+        <p><strong>Catégories :</strong> <a href="api/pieces_tresorerie.php?action=get_categories" target="_blank">api/pieces_tresorerie.php?action=get_categories</a></p>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. Test JavaScript</h2>
+        <button onclick="testJavaScript()">Test JavaScript</button>
+        <div id="js-test-results"></div>
+    </div>
+
+    <script>
+        async function testFournisseurs() {
+            const resultDiv = document.getElementById('test-results');
+            resultDiv.innerHTML = '<p class="warning">🔄 Test en cours...</p>';
+            
+            try {
+                console.log('🔄 Test endpoint fournisseurs...');
+                const response = await fetch('api/pieces_tresorerie.php?action=get_fournisseurs');
+                console.log('Response status:', response.status);
+                console.log('Response headers:', response.headers);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                console.log('Data received:', data);
+                
+                if (data.success && data.data) {
+                    resultDiv.innerHTML = `
+                        <p class="success">✅ Fournisseurs : ${data.data.length} trouvés</p>
+                        <p>Données reçues : ${JSON.stringify(data.data.slice(0, 3))}</p>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<p class="error">❌ Format de réponse incorrect</p>`;
+                }
+                
+            } catch (error) {
+                console.error('❌ Erreur test fournisseurs:', error);
+                resultDiv.innerHTML = `<p class="error">❌ Erreur: ${error.message}</p>`;
+            }
+        }
+        
+        async function testCategories() {
+            const resultDiv = document.getElementById('test-results');
+            resultDiv.innerHTML = '<p class="warning">🔄 Test en cours...</p>';
+            
+            try {
+                console.log('🔄 Test endpoint catégories...');
+                const response = await fetch('api/pieces_tresorerie.php?action=get_categories');
+                console.log('Response status:', response.status);
+                console.log('Response headers:', response.headers);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                console.log('Data received:', data);
+                
+                if (data.success && data.data) {
+                    resultDiv.innerHTML = `
+                        <p class="success">✅ Catégories : ${data.data.length} trouvées</p>
+                        <p>Données reçues : ${JSON.stringify(data.data.slice(0, 3))}</p>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<p class="error">❌ Format de réponse incorrect</p>`;
+                }
+                
+            } catch (error) {
+                console.error('❌ Erreur test catégories:', error);
+                resultDiv.innerHTML = `<p class="error">❌ Erreur: ${error.message}</p>`;
+            }
+        }
+        
+        function testJavaScript() {
+            const resultDiv = document.getElementById('js-test-results');
+            resultDiv.innerHTML = '<p class="warning">🔄 Test en cours...</p>';
+            
+            try {
+                // Test fonctions de base
+                if (typeof console.log === 'function') {
+                    console.log('✅ Console.log fonctionne');
+                }
+                
+                if (typeof document.querySelector === 'function') {
+                    console.log('✅ Document.querySelector fonctionne');
+                }
+                
+                if (typeof fetch === 'function') {
+                    console.log('✅ Fetch API disponible');
+                } else {
+                    throw new Error('Fetch API non disponible');
+                }
+                
+                resultDiv.innerHTML = '<p class="success">✅ JavaScript de base fonctionne</p>';
+                
+            } catch (error) {
+                console.error('❌ Erreur JavaScript:', error);
+                resultDiv.innerHTML = `<p class="error">❌ Erreur: ${error.message}</p>`;
+            }
+        }
+        
+        // Tests automatiques au chargement
+        window.onload = function() {
+            console.log('🧪 Page de test chargée');
+            testJavaScript();
+        };
+    </script>
+</body>
+</html>

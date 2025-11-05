@@ -1,0 +1,39 @@
+/* ========== SIDEBAR AMÉLIORÉE ========== */
+.sidebar-active { 
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+    color: white;
+    box-shadow: var(--shadow-md);
+    transform: translateX(2px);
+    border-right: 3px solid var(--color-accent);
+}
+
+.sidebar-item {
+    position: relative;
+    transition: all var(--transition-normal);
+    border-radius: var(--radius-md);
+    margin: 0.25rem 0.5rem;
+}
+
+.sidebar-item:hover {
+    background: linear-gradient(135deg, var(--color-gray-700) 0%, var(--color-gray-600) 100%);
+    transform: translateX(4px);
+    box-shadow: var(--shadow-md);
+}
+
+.sidebar-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 0;
+    background: var(--color-accent);
+    transition: height var(--transition-normal);
+    border-radius: 0 2px 2px 0;
+}
+
+.sidebar-item:hover::before,
+.sidebar-active::before {
+    height: 60%;
+}

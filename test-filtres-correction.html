@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Correction Filtres - Achats</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .log { background: #f5f5f5; padding: 10px; margin: 10px 0; border-radius: 4px; font-family: monospace; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; border: 1px solid #f5c6cb; }
+        .warning { background: #fff3cd; border: 1px solid #ffeaa7; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin: 5px; }
+        button:hover { background: #0056b3; }
+        .test-section { border: 1px solid #ddd; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .select-test { margin: 10px 0; }
+        select { padding: 8px; margin: 5px; min-width: 200px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Test Correction Filtres Achats</h1>
+        <p>Ce test vérifie que les filtres de recherche dans Achats → Enregistrements fonctionnent correctement.</p>
+
+        <div class="test-section">
+            <h2>1. Test des APIs</h2>
+            <button onclick="testFournisseurs()">Tester API Fournisseurs</button>
+            <button onclick="testCategories()">Tester API Catégories</button>
+            <div id="api-results" class="log"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>2. Simulation Interface Achats</h2>
+            <p>Ces sélecteurs simulent les filtres dans Achats → Enregistrements :</p>
+            
+            <div class="select-test">
+                <strong>Période :</strong>
+                <select id="periode-select">
+                    <option value="">Toutes les périodes</option>
+                    <option value="today">Aujourd'hui</option>
+                    <option value="week">Cette semaine</option>
+                    <option value="month">Ce mois</option>
+                </select>
+            </div>
+            
+            <div class="select-test">
+                <strong>Fournisseur :</strong>
+                <select id="fournisseur-select">
+                    <option value="">Tous les fournisseurs</option>
+                </select>
+            </div>
+            
+            <div class="select-test">
+                <strong>Catégorie :</strong>
+                <select id="categorie-select">
+                    <option value="">Toutes les catégories</option>
+                </select>
+            </div>
+            
+            <button onclick="loadTestFilters()">Charger les Filtres de Test</button>
+            <button onclick="clearSelects()">Vider les Sélecteurs</button>
+        </div>
+
+        <div class="test-section">
+            <h2>3. Instructions</h2>
+            <ol>
+                <li>Cliquez sur "Charger les Filtres de Test" pour charger les données depuis les APIs</li>
+                <li>Vérifiez que les fournisseurs et catégories se chargent correctement</li>
+                <li>Ouvrez la console du navigateur (F12) pour voir les logs détaillés</li>
+                <li>Comparez avec votre interface Achats → Enregistrements réelle</li>
+            </ol>
+        </div>
+
+        <div class="test-section">
+            <h2>4. Logs Console</h2>
+            <button onclick="clearLogs()">Vider les Logs</button>
+            <div id="console-log" class="log" style="height: 300px; overflow-y: auto; white-space: pre-wrap;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Log personnalisé pour afficher dans notre interface
+        function addLog(message, type = 'info') {
+            const logDiv = document.getElementById('console-log');
+            const timestamp = new Date().toLocaleTimeString();
+            const logClass = type === 'error' ? 'error' : type === 'warning' ? 'warning' : 'success';
+            logDiv.innerHTML += `<div class="${logClass}">[${timestamp}] ${message}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+
+        function clearLogs() {
+            document.getElementById('console-log').innerHTML = '';
+        }
+
+        function clearSelects() {
+            document.getElementById('fournisseur-select').innerHTML = '<option value="">Tous les fournisseurs</option>';
+            document.getElementById('categorie-select').innerHTML = '<option value="">Toutes les catégories</option>';
+            addLog('Sélecteurs vidés', 'info');
+        }
+
+        async function testFournisseurs() {
+            addLog('🔄 Test API Fournisseurs...', 'info');
+            try {
+                const response = await fetch('api/pieces_tresorerie.php?action=get_fournisseurs');
+                const data = await response.json();
+                
+                if (data.success && data.data) {
+                    addLog(`✅ API Fournisseurs OK: ${data.data.length} fournisseurs trouvés`, 'success');
+                    addLog(`📋 Échantillon: ${JSON.stringify(data.data.slice(0, 2))}`, 'success');
+                } else {
+                    addLog(`⚠️ API Fournisseurs: ${JSON.stringify(data)}`, 'warning');
+                }
+            } catch (error) {
+                addLog(`❌ Erreur API Fournisseurs: ${error.message}`, 'error');
+            }
+        }
+
+        async function testCategories() {
+            addLog('🔄 Test API Catégories...', 'info');
+            try {
+                const response = await fetch('api/pieces_tresorerie.php?action=get_categories');
+                const data = await response.json();
+                
+                if (data.success && data.data) {
+                    addLog(`✅ API Catégories OK: ${data.data.length} catégories trouvées`, 'success');
+                    addLog(`📋 Échantillon: ${JSON.stringify(data.data.slice(0, 2))}`, 'success');
+                } else {
+                    addLog(`⚠️ API Catégories: ${JSON.stringify(data)}`, 'warning');
+                }
+            } catch (error) {
+                addLog(`❌ Erreur API Catégories: ${error.message}`, 'error');
+            }
+        }
+
+        async function loadTestFilters() {
+            addLog('🔄 Chargement des filtres de test...', 'info');
+            
+            // Test fournisseurs
+            try {
+                const response = await fetch('api/pieces_tresorerie.php?action=get_fournisseurs');
+                const data = await response.json();
+                
+                const select = document.getElementById('fournisseur-select');
+                select.innerHTML = '<option value="">Tous les fournisseurs</option>';
+                
+                if (data.success && data.data) {
+                    data.data.forEach(fournisseur => {
+                        const nom = fournisseur.nom || fournisseur.raison_sociale || 'Sans nom';
+                        const option = document.createElement('option');
+                        option.value = nom;
+                        option.textContent = nom;
+                        select.appendChild(option);
+                    });
+                    addLog(`✅ ${data.data.length} fournisseurs chargés dans le test`, 'success');
+                } else {
+                    addLog('⚠️ Aucun fournisseur trouvé', 'warning');
+                }
+            } catch (error) {
+                addLog(`❌ Erreur fournisseurs: ${error.message}`, 'error');
+            }
+            
+            // Test catégories
+            try {
+                const response = await fetch('api/pieces_tresorerie.php?action=get_categories');
+                const data = await response.json();
+                
+                const select = document.getElementById('categorie-select');
+                select.innerHTML = '<option value="">Toutes les catégories</option>';
+                
+                if (data.success && data.data) {
+                    data.data.forEach(categorie => {
+                        const nom = categorie.categorie || categorie.nom || 'Sans nom';
+                        const option = document.createElement('option');
+                        option.value = nom;
+                        option.textContent = nom;
+                        select.appendChild(option);
+                    });
+                    addLog(`✅ ${data.data.length} catégories chargées dans le test`, 'success');
+                } else {
+                    addLog('⚠️ Aucune catégorie trouvée', 'warning');
+                }
+            } catch (error) {
+                addLog(`❌ Erreur catégories: ${error.message}`, 'error');
+            }
+        }
+
+        // Démarrer automatiquement
+        addLog('🚀 Test de correction des filtres initialisé', 'success');
+        addLog('ℹ️ Cliquez sur "Charger les Filtres de Test" pour commencer', 'info');
+    </script>
+</body>
+</html>

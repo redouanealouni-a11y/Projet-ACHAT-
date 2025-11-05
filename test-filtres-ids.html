@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Filtres IDs - Achats</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .log { background: #f5f5f5; padding: 10px; margin: 10px 0; border-radius: 4px; font-family: monospace; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; border: 1px solid #f5c6cb; }
+        .warning { background: #fff3cd; border: 1px solid #ffeaa7; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin: 5px; }
+        button:hover { background: #0056b3; }
+        .test-section { border: 1px solid #ddd; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .filter-demo { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px; 
+            margin: 20px 0; 
+        }
+        select { padding: 8px; width: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Test IDs Filtres - Correction Appliquée</h1>
+        <p><strong>Problème résolu :</strong> Les sélecteurs CSS nth-child() étaient incorrects. Ajout d'IDs uniques.</p>
+
+        <div class="test-section">
+            <h2>✅ IDs Ajoutés</h2>
+            <ul>
+                <li><strong>Période :</strong> <code>id="periode-filter"</code></li>
+                <li><strong>Fournisseur :</strong> <code>id="fournisseur-filter"</code></li>
+                <li><strong>Catégorie :</strong> <code>id="categorie-filter"</code></li>
+                <li><strong>Statut :</strong> <code>id="statut-filter"</code></li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h2>🧪 Test Simulation Interface</h2>
+            <p>Ces selects simulent exactement la structure de votre interface :</p>
+            
+            <div class="filter-demo">
+                <div>
+                    <label><strong>Période :</strong></label>
+                    <select id="periode-filter" onchange="applyTestFilter()">
+                        <option value="">Toutes les périodes</option>
+                        <option value="today">Aujourd'hui</option>
+                        <option value="week">Cette semaine</option>
+                        <option value="month">Ce mois</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label><strong>Fournisseur :</strong></label>
+                    <select id="fournisseur-filter" onchange="applyTestFilter()">
+                        <option value="">Tous les fournisseurs</option>
+                        <option value="fournitures">Fournitures Pro SARL</option>
+                        <option value="energie">EDF Business</option>
+                        <option value="nettoyage">Nettoyage Expert</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label><strong>Catégorie :</strong></label>
+                    <select id="categorie-filter" onchange="applyTestFilter()">
+                        <option value="">Toutes les catégories</option>
+                        <option value="fournitures">Fournitures</option>
+                        <option value="energie">Énergie</option>
+                        <option value="salaires">Salaires</option>
+                        <option value="services">Services</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button onclick="testAPILoad()">🔄 Charger Données Réelles</button>
+            <button onclick="resetFilters()">🔄 Réinitialiser</button>
+        </div>
+
+        <div class="test-section">
+            <h2>📊 Statut Actuel</h2>
+            <div id="status-log" class="log"></div>
+            <button onclick="checkIDs()">🔍 Vérifier IDs</button>
+        </div>
+    </div>
+
+    <script>
+        function addLog(message, type = 'info') {
+            const statusDiv = document.getElementById('status-log');
+            const timestamp = new Date().toLocaleTimeString();
+            const logClass = type === 'error' ? 'error' : type === 'warning' ? 'warning' : 'success';
+            statusDiv.innerHTML += `<div class="${logClass}">[${timestamp}] ${message}</div>`;
+            statusDiv.scrollTop = statusDiv.scrollHeight;
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+
+        function checkIDs() {
+            const filters = ['periode-filter', 'fournisseur-filter', 'categorie-filter'];
+            let allFound = true;
+            
+            filters.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    addLog(`✅ ID "${id}" trouvé: ${element.tagName} - ${element.textContent.substring(0, 50)}...`, 'success');
+                } else {
+                    addLog(`❌ ID "${id}" PAS TROUVÉ!`, 'error');
+                    allFound = false;
+                }
+            });
+            
+            if (allFound) {
+                addLog('🎉 Tous les IDs sont correctement ciblables!', 'success');
+            } else {
+                addLog('⚠️ Certains IDs manquent - problème de ciblage JavaScript!', 'warning');
+            }
+        }
+
+        async function testAPILoad() {
+            addLog('🔄 Chargement des données depuis les APIs...', 'info');
+            
+            // Test fournisseurs
+            try {
+                const response = await fetch('api/pieces_tresorerie.php?action=get_fournisseurs');
+                const data = await response.json();
+                
+                const select = document.getElementById('fournisseur-filter');
+                if (data.success && data.data) {
+                    select.innerHTML = '<option value="">Tous les fournisseurs</option>';
+                    data.data.forEach(fournisseur => {
+                        const nom = fournisseur.nom || fournisseur.raison_sociale || 'Sans nom';
+                        const option = document.createElement('option');
+                        option.value = nom;
+                        option.textContent = nom;
+                        select.appendChild(option);
+                    });
+                    addLog(`✅ ${data.data.length} fournisseurs chargés dans #fournisseur-filter`, 'success');
+                } else {
+                    addLog('⚠️ Aucun fournisseur trouvé', 'warning');
+                }
+            } catch (error) {
+                addLog(`❌ Erreur API fournisseurs: ${error.message}`, 'error');
+            }
+            
+            // Test catégories
+            try {
+                const response = await fetch('api/pieces_tresorerie.php?action=get_categories');
+                const data = await response.json();
+                
+                const select = document.getElementById('categorie-filter');
+                if (data.success && data.data) {
+                    select.innerHTML = '<option value="">Toutes les catégories</option>';
+                    data.data.forEach(categorie => {
+                        const nom = categorie.categorie || categorie.nom || 'Sans nom';
+                        const option = document.createElement('option');
+                        option.value = nom;
+                        option.textContent = nom;
+                        select.appendChild(option);
+                    });
+                    addLog(`✅ ${data.data.length} catégories chargées dans #categorie-filter`, 'success');
+                } else {
+                    addLog('⚠️ Aucune catégorie trouvée', 'warning');
+                }
+            } catch (error) {
+                addLog(`❌ Erreur API catégories: ${error.message}`, 'error');
+            }
+        }
+
+        function resetFilters() {
+            document.getElementById('fournisseur-filter').innerHTML = '<option value="">Tous les fournisseurs</option>';
+            document.getElementById('categorie-filter').innerHTML = '<option value="">Toutes les catégories</option>';
+            addLog('🔄 Filtres réinitialisés', 'info');
+        }
+
+        function applyTestFilter() {
+            const periode = document.getElementById('periode-filter').value;
+            const fournisseur = document.getElementById('fournisseur-filter').value;
+            const categorie = document.getElementById('categorie-filter').value;
+            
+            console.log('Filtres sélectionnés:', { periode, fournisseur, categorie });
+            addLog(`Filtres: Période="${periode}", Fournisseur="${fournisseur}", Catégorie="${categorie}"`, 'info');
+        }
+
+        // Vérification automatique au démarrage
+        window.onload = function() {
+            addLog('🚀 Test des IDs de filtres initialisé', 'success');
+            checkIDs();
+        }
+    </script>
+</body>
+</html>

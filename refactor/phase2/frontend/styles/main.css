@@ -1,0 +1,25 @@
+/* ========== YAMO - STYLES PRINCIPAUX ========== */
+/* Fichier maître important tous les styles modulaires */
+
+/* Base */
+@import './base/variables.css';
+@import './base/reset.css';
+
+/* Layout */
+@import './layout/grid.css';
+@import './layout/containers.css';
+
+/* Components */
+@import './components/buttons/buttons.css';
+@import './components/modals/modals.css';
+@import './components/forms/forms.css';
+@import './components/tables/tables.css';
+@import './components/sidebar/sidebar.css';
+
+/* Utilities */
+@import './utilities/spacing.css';
+@import './utilities/colors.css';
+@import './utilities/typography.css';
+
+/* Themes */
+@import './themes/default.css';

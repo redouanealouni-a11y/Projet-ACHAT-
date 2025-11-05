@@ -1,0 +1,56 @@
+{
+  "name": "yamo-frontend",
+  "version": "2.0.0",
+  "description": "YAMO - Système de gestion de caisse régie (Frontend refactorisé)",
+  "type": "module",
+  "main": "js/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "build-legacy": "node build/scripts/build-legacy.js",
+    "watch": "node build/scripts/watch.js",
+    "lint": "eslint js/**/*.js",
+    "lint:fix": "eslint js/**/*.js --fix",
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "analyze": "vite-bundle-analyzer",
+    "clean": "rimraf dist"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0",
+    "vitest": "^1.0.0",
+    "@vitejs/plugin-legacy": "^5.0.0",
+    "eslint": "^8.0.0",
+    "sass": "^1.69.0",
+    "autoprefixer": "^10.4.0",
+    "postcss": "^8.4.0",
+    "terser": "^5.24.0",
+    "rollup-plugin-visualizer": "^5.9.0",
+    "rimraf": "^5.0.0"
+  },
+  "dependencies": {
+    "chart.js": "^4.4.0",
+    "jspdf": "^2.5.1",
+    "xlsx": "^0.18.5"
+  },
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead",
+    "not ie 11"
+  ],
+  "keywords": [
+    "yamo",
+    "caisse",
+    "régie",
+    "finance",
+    "gestion"
+  ],
+  "author": "MiniMax Agent",
+  "license": "MIT"
+}

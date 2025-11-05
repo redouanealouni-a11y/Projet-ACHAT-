@@ -1,0 +1,18 @@
+{
+    "backup_date": "2025-11-04T17:50:00+08:00",
+    "project_name": "YAMO",
+    "backup_type": "full_source_backup",
+    "php_version": "",
+    "git_commit": "b84f33bdb65bae1bcba09c9a71ca11637e8dd4fa",
+    "git_branch": "main",
+    "files_backed_up": [
+        "index.php",
+        "version.php", 
+        "api/",
+        "classes/",
+        "config/",
+        "includes/",
+        "install/",
+        "js/"
+    ]
+}

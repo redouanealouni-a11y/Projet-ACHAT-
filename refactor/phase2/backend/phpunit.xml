@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Configuration PHPUnit pour les tests YAMO -->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.0/phpunit.xsd"
+         bootstrap="bootstrap.php"
+         colors="true"
+         convertDeprecationsToExceptions="false"
+         executionOrder="random"
+         failOnWarning="true"
+         failOnRisky="true"
+         failOnEmptyTestSuite="true"
+         beStrictAboutOutputDuringTests="true"
+         beStrictAboutTestsThatDoNotTestAnything="true"
+         cacheDirectory=".phpunit.cache"
+         backupGlobals="false"
+         colorsOnOutput="true"
+         convertErrorsToExceptions="true"
+         convertNoticesToExceptions="true"
+         convertWarningsToExceptions="true"
+         processIsolation="false"
+         stopOnFailure="false"
+         timeoutForSmallTests="2"
+         timeoutForMediumTests="10"
+         timeoutForLargeTests="60">
+
+    <testsuites>
+        <!-- Suite de tests unitaires - Teste les composants isolés -->
+        <testsuite name="unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        
+        <!-- Suite de tests d'intégration - Teste les interactions entre composants -->
+        <testsuite name="integration">
+            <directory>tests/Integration</directory>
+        </testsuite>
+        
+        <!-- Suite de tests fonctionnels - Teste les fonctionnalités end-to-end -->
+        <testsuite name="functional">
+            <directory>tests/Functional</directory>
+        </testsuite>
+        
+        <!-- Suite complète -->
+        <testsuite name="all">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+
+    <!-- Sources à couvrir par les tests -->
+    <source>
+        <include>
+            <directory>src</directory>
+        </include>
+        <exclude>
+            <directory>src/Infrastructure/External</directory>
+            <directory>src/Infrastructure/Logging</directory>
+            <directory>tests</directory>
+            <file>bootstrap.php</file>
+        </exclude>
+    </source>
+
+    <!-- Variables d'environnement pour les tests -->
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="APP_DEBUG" value="false"/>
+        <env name="DB_CONNECTION" value="pdo"/>
+        <env name="DB_DSN" value="sqlite::memory:"/>
+        <env name="DB_CHARSET" value="utf8mb4"/>
+        <env name="LOG_LEVEL" value="error"/>
+    </php>
+
+    <!-- Listeners personnalisés -->
+    <listeners>
+        <listener class="Yamo\Tests\Listeners\TestListener"/>
+    </listeners>
+
+    <!-- Configuration des formatters de rapport -->
+    <logging>
+        <log type="coverage-html" target="coverage/html"/>
+        <log type="coverage-clover" target="coverage/clover.xml"/>
+        <log type="coverage-text" target="php://stdout" showUncoveredFiles="false"/>
+    </logging>
+
+</phpunit>

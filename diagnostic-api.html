@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnostic API YAMO</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test { margin: 10px 0; padding: 10px; border: 1px solid #ccc; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .loading { background-color: #fff3cd; color: #856404; }
+        pre { background: #f4f4f4; padding: 10px; overflow: auto; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Diagnostic API YAMO</h1>
+    
+    <div id="tests">
+        <div class="test loading" id="config">🔄 Test de configuration...</div>
+        <div class="test loading" id="test-simple">🔄 Test API simple...</div>
+        <div class="test loading" id="test-pieces">🔄 Test API pieces_tresorerie...</div>
+    </div>
+    
+    <div id="results"></div>
+    
+    <script>
+        // Configuration de l'API Laragon
+        const API_BASE = '../api/';
+        
+        function addResult(title, content, type = 'loading') {
+            const div = document.getElementById(title.toLowerCase().replace(/\s+/g, '-'));
+            div.className = `test ${type}`;
+            div.innerHTML = `<strong>${title}:</strong><pre>${content}</pre>`;
+        }
+        
+        function addLog(message, type = 'info') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `test ${type === 'error' ? 'error' : type === 'success' ? 'success' : ''}`;
+            div.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong>: ${message}`;
+            results.appendChild(div);
+        }
+        
+        // Test 1: Configuration
+        addResult('Test de configuration', `API_BASE: ${API_BASE}`, 'success');
+        addLog('Configuration chargée', 'success');
+        
+        // Test 2: API Simple
+        fetch(API_BASE + 'test-simple.php')
+            .then(response => {
+                addResult('Test API simple', `Status: ${response.status}`, 
+                         response.ok ? 'success' : 'error');
+                return response.json();
+            })
+            .then(data => {
+                addLog('Test API simple: ' + JSON.stringify(data), 'success');
+            })
+            .catch(error => {
+                addResult('Test API simple', `Erreur: ${error.message}`, 'error');
+            });
+        
+        // Test 3: API pieces_tresorerie
+        fetch(API_BASE + 'pieces_tresorerie.php?action=test')
+            .then(response => {
+                addResult('Test API pieces_tresorerie', `Status: ${response.status}`, 
+                         response.ok ? 'success' : 'error');
+                return response.text();
+            })
+            .then(data => {
+                addLog('Test pieces_tresorerie: ' + data.substring(0, 200) + '...', 'success');
+            })
+            .catch(error => {
+                addResult('Test API pieces_tresorerie', `Erreur: ${error.message}`, 'error');
+            });
+        
+        // Test 4: Test de sauvegarde achat
+        const testAchat = {
+            action: 'create_achat',
+            montant_ht: 100,
+            montant_ttc: 120,
+            description: 'Test diagnostic',
+            date_achat: '2025-11-04'
+        };
+        
+        fetch(API_BASE + 'pieces_tresorerie.php', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(testAchat)
+        })
+            .then(response => {
+                addResult('Test sauvegarde achat', `Status: ${response.status}`, 
+                         response.ok ? 'success' : 'error');
+                return response.json();
+            })
+            .then(data => {
+                addLog('Test sauvegarde: ' + JSON.stringify(data), 'success');
+            })
+            .catch(error => {
+                addResult('Test sauvegarde achat', `Erreur: ${error.message}`, 'error');
+            });
+    </script>
+</body>
+</html>

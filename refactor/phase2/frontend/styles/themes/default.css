@@ -1,0 +1,174 @@
+/* ========== THÈME PAR DÉFAUT YAMO ========== */
+/* Configurations spécifiques au thème principal */
+
+/* Surcharges de thème */
+:root {
+    /* Couleurs spécifiques au thème YAMO */
+    --theme-primary: var(--color-primary);
+    --theme-background: #ffffff;
+    --theme-surface: var(--color-gray-50);
+    --theme-text: var(--color-gray-900);
+    --theme-text-secondary: var(--color-gray-600);
+    
+    /* Sidebar thème */
+    --sidebar-bg: var(--color-gray-800);
+    --sidebar-text: white;
+    --sidebar-hover: var(--color-gray-700);
+    --sidebar-active: var(--color-primary);
+    
+    /* Cards thème */
+    --card-bg: white;
+    --card-border: var(--color-gray-200);
+    --card-shadow: var(--shadow-sm);
+    
+    /* Navigation thème */
+    --nav-bg: white;
+    --nav-border: var(--color-gray-200);
+    --nav-text: var(--color-gray-900);
+}
+
+/* Layout global */
+body {
+    background-color: var(--theme-background);
+    color: var(--theme-text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Styles généraux des cartes */
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--card-shadow);
+    transition: var(--transition-normal);
+}
+
+.card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+}
+
+/* Navigation principale */
+.main-nav {
+    background: var(--nav-bg);
+    border-bottom: 1px solid var(--nav-border);
+    color: var(--nav-text);
+}
+
+/* Sidebar personnalisée */
+.sidebar {
+    background: var(--sidebar-bg);
+    color: var(--sidebar-text);
+}
+
+.sidebar-item {
+    transition: var(--transition-fast);
+}
+
+.sidebar-item:hover {
+    background-color: var(--sidebar-hover);
+}
+
+.sidebar-item.sidebar-active {
+    background-color: var(--sidebar-active);
+    color: white;
+}
+
+/* Boutons thématisés */
+.btn-primary {
+    background-color: var(--theme-primary);
+    border-color: var(--theme-primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: var(--color-primary-dark);
+    border-color: var(--color-primary-dark);
+}
+
+/* Formulaires thématisés */
+.form-control {
+    border-color: var(--color-gray-300);
+    background-color: white;
+}
+
+.form-control:focus {
+    border-color: var(--theme-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* Messages de statut */
+.alert-success {
+    background-color: var(--color-secondary-light);
+    border-color: var(--color-secondary);
+    color: var(--color-secondary-dark);
+}
+
+.alert-error {
+    background-color: var(--color-danger-light);
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+}
+
+.alert-warning {
+    background-color: var(--color-accent-light);
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+
+/* Thème sombre (optionnel) */
+@media (prefers-color-scheme: dark) {
+    .theme-auto {
+        --theme-background: var(--color-gray-900);
+        --theme-surface: var(--color-gray-800);
+        --theme-text: white;
+        --theme-text-secondary: var(--color-gray-300);
+        --card-bg: var(--color-gray-800);
+        --card-border: var(--color-gray-700);
+    }
+}
+
+/* Animation d'entrée */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-enter {
+    animation: fadeInUp 0.3s ease-out;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .card {
+        border-radius: var(--radius-md);
+        margin: 0.5rem;
+    }
+}
+
+/* États de l'application */
+.app-loading {
+    cursor: wait;
+}
+
+.app-loading * {
+    pointer-events: none;
+}
+
+/* Sélections personnalisées */
+::selection {
+    background-color: rgba(37, 99, 235, 0.2);
+    color: var(--theme-text);
+}
+
+/* Focus visible pour l'accessibilité */
+:focus-visible {
+    outline: 2px solid var(--theme-primary);
+    outline-offset: 2px;
+}

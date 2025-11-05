@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test des Filtres API - Achats</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .loading {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-6xl mx-auto">
+        <h1 class="text-3xl font-bold text-gray-800 mb-8">
+            <i class="fas fa-filter mr-2"></i>
+            Test des Filtres API - Achats
+        </h1>
+
+        <!-- Tests API -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold mb-4">
+                    <i class="fas fa-truck text-blue-500 mr-2"></i>
+                    Test Fournisseurs
+                </h3>
+                <button id="test-fournisseurs" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+                    Charger les fournisseurs
+                </button>
+                <div id="fournisseurs-result" class="mt-4 text-sm"></div>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold mb-4">
+                    <i class="fas fa-tags text-green-500 mr-2"></i>
+                    Test Catégories
+                </h3>
+                <button id="test-categories" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
+                    Charger les catégories
+                </button>
+                <div id="categories-result" class="mt-4 text-sm"></div>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold mb-4">
+                    <i class="fas fa-receipt text-purple-500 mr-2"></i>
+                    Test Enregistrements
+                </h3>
+                <button id="test-enregistrements" class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600">
+                    Charger les enregistrements
+                </button>
+                <div id="enregistrements-result" class="mt-4 text-sm"></div>
+            </div>
+        </div>
+
+        <!-- Simulation des filtres -->
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold mb-4">
+                <i class="fas fa-filter mr-2"></i>
+                Simulation des Filtres
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Fournisseur</label>
+                    <select id="filter-fournisseur" class="w-full border rounded-lg px-3 py-2">
+                        <option value="">Tous les fournisseurs</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Catégorie</label>
+                    <select id="filter-categorie" class="w-full border rounded-lg px-3 py-2">
+                        <option value="">Toutes les catégories</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Statut</label>
+                    <select id="filter-statut" class="w-full border rounded-lg px-3 py-2">
+                        <option value="">Tous les statuts</option>
+                        <option value="paye">Payé</option>
+                        <option value="en_attente">En attente</option>
+                        <option value="partiel">Partiellement payé</option>
+                        <option value="annule">Annulé</option>
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <button id="apply-filters" class="w-full bg-indigo-500 text-white px-4 py-2 rounded hover:bg-indigo-600">
+                        Appliquer les filtres
+                    </button>
+                </div>
+            </div>
+            <div id="filters-result" class="text-sm"></div>
+        </div>
+    </div>
+
+    <script>
+        // Fonctions utilitaires
+        async function apiCall(url, options = {}) {
+            try {
+                const response = await fetch(url, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    ...options
+                });
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                return { success: false, message: error.message };
+            }
+        }
+
+        function showResult(elementId, data, title) {
+            const element = document.getElementById(elementId);
+            if (data.success) {
+                element.innerHTML = `
+                    <div class="text-green-600">
+                        <i class="fas fa-check-circle mr-1"></i>
+                        ${title} chargés avec succès
+                    </div>
+                    <div class="mt-2 text-xs text-gray-600">
+                        Nombre d'éléments: ${data.data.length}
+                    </div>
+                    <div class="mt-2 max-h-32 overflow-y-auto text-xs">
+                        <pre>${JSON.stringify(data.data, null, 2)}</pre>
+                    </div>
+                `;
+            } else {
+                element.innerHTML = `
+                    <div class="text-red-600">
+                        <i class="fas fa-exclamation-circle mr-1"></i>
+                        Erreur: ${data.message}
+                    </div>
+                `;
+            }
+        }
+
+        function populateSelect(elementId, data, textField, valueField) {
+            const select = document.getElementById(elementId);
+            if (!select) return;
+            
+            // Conserver l'option par défaut
+            const defaultOption = select.querySelector('option[value=""]');
+            select.innerHTML = '';
+            if (defaultOption) {
+                select.appendChild(defaultOption);
+            }
+            
+            // Ajouter les options
+            data.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item[valueField] || item[textField];
+                option.textContent = item[textField] || item[valueField];
+                select.appendChild(option);
+            });
+        }
+
+        // Event listeners
+        document.getElementById('test-fournisseurs').addEventListener('click', async () => {
+            const data = await apiCall('api/pieces_tresorerie.php?action=get_fournisseurs');
+            showResult('fournisseurs-result', data, 'Fournisseurs');
+            if (data.success) {
+                populateSelect('filter-fournisseur', data.data, 'raison_sociale', 'id');
+            }
+        });
+
+        document.getElementById('test-categories').addEventListener('click', async () => {
+            const data = await apiCall('api/pieces_tresorerie.php?action=get_categories');
+            showResult('categories-result', data, 'Catégories');
+            if (data.success) {
+                populateSelect('filter-categorie', data.data, 'nom', 'id');
+            }
+        });
+
+        document.getElementById('test-enregistrements').addEventListener('click', async () => {
+            const data = await apiCall('api/pieces_tresorerie.php?action=get_enregistrements');
+            showResult('enregistrements-result', data, 'Enregistrements d\'achats');
+        });
+
+        document.getElementById('apply-filters').addEventListener('click', async () => {
+            const fournisseur = document.getElementById('filter-fournisseur').value;
+            const categorie = document.getElementById('filter-categorie').value;
+            const statut = document.getElementById('filter-statut').value;
+            
+            const resultElement = document.getElementById('filters-result');
+            resultElement.innerHTML = '<div class="loading mx-auto"></div>';
+            
+            // Charger tous les enregistrements puis filtrer côté client
+            const data = await apiCall('api/pieces_tresorerie.php?action=get_enregistrements');
+            
+            if (data.success) {
+                let filtered = data.data;
+                
+                if (fournisseur) {
+                    filtered = filtered.filter(achat => achat.fournisseur === fournisseur);
+                }
+                
+                if (categorie) {
+                    filtered = filtered.filter(achat => achat.categorie === categorie);
+                }
+                
+                if (statut) {
+                    filtered = filtered.filter(achat => achat.statut === statut);
+                }
+                
+                resultElement.innerHTML = `
+                    <div class="text-green-600">
+                        <i class="fas fa-filter mr-1"></i>
+                        Filtres appliqués: ${filtered.length} résultat(s) trouvé(s)
+                    </div>
+                    <div class="mt-2 text-xs text-gray-600">
+                        Filtres: Fournisseur="${fournisseur || 'Tous'}", Catégorie="${categorie || 'Toutes'}", Statut="${statut || 'Tous'}"
+                    </div>
+                `;
+            } else {
+                resultElement.innerHTML = `
+                    <div class="text-red-600">
+                        <i class="fas fa-exclamation-circle mr-1"></i>
+                        Erreur: ${data.message}
+                    </div>
+                `;
+            }
+        });
+
+        // Charger automatiquement les données au démarrage
+        window.addEventListener('DOMContentLoaded', async () => {
+            // Charger les fournisseurs
+            const fournisseurs = await apiCall('api/pieces_tresorerie.php?action=get_fournisseurs');
+            if (fournisseurs.success) {
+                populateSelect('filter-fournisseur', fournisseurs.data, 'raison_sociale', 'id');
+            }
+            
+            // Charger les catégories
+            const categories = await apiCall('api/pieces_tresorerie.php?action=get_categories');
+            if (categories.success) {
+                populateSelect('filter-categorie', categories.data, 'nom', 'id');
+            }
+        });
+    </script>
+</body>
+</html>
