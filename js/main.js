@@ -8439,8 +8439,17 @@ function updatePaymentStatus() {
     }
 }
 
-// Collecte des données du formulaire
+// Collecte des données du formulaire - ✅ CORRECTION: Ajout de la catégorie
 function collectAchatData() {
+    console.log('📋 [CORRECTION] Collecte des données du formulaire avec catégorie...');
+    
+    const categorieSelect = document.getElementById('achat-categorie-pieces');
+    const categorieValue = categorieSelect?.value || '';
+    
+    // ✅ DEBUG: Log de la catégorie collectée
+    console.log('🏷️ [CORRECTION] Catégorie collectée:', categorieValue);
+    console.log('🏷️ [CORRECTION] Text de la catégorie:', categorieSelect?.options[categorieSelect?.selectedIndex]?.text);
+    
     return {
         // Informations principales
         CleTypeDocument: 'facture_achat',
@@ -8448,6 +8457,10 @@ function collectAchatData() {
         Label: document.getElementById('achat-description')?.value,
         Date: document.getElementById('achat-date-facture')?.value,
         DateEcheance: document.getElementById('achat-date-echeance')?.value,
+        
+        // ✅ CORRECTION: COLLECTE DE LA CATÉGORIE (ID et NOM)
+        categorie_id: categorieValue,
+        categorie_text: categorieSelect?.options[categorieSelect?.selectedIndex]?.text || '',
         
         // Détails financiers
         MontantHT: parseFloat(document.getElementById('achat-montant-ht')?.value) || 0,
