@@ -8305,6 +8305,8 @@ function getAchatFormData() {
     return {
         // Mappage vers la structure pieces_tresorerie
         CleTiers: document.getElementById('achat-fournisseur').value || null,
+        // 🏷️ CORRECTION CRITIQUE: Ajout de la catégorie manquante
+        idcategorie: document.getElementById('achat-categorie-pieces')?.value || null,
         Date: document.getElementById('achat-date').value,
         Date2: document.getElementById('achat-date-paiement').value || null, // Date d'échéance
         Label: document.getElementById('achat-description').value.trim(),
