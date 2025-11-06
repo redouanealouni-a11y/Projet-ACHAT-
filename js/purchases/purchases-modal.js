@@ -240,6 +240,11 @@ function prefillAchatForm(achatData) {
     if (achatData.cletiers) {
         document.getElementById('achat-fournisseur').value = achatData.cletiers;
     }
+    // 🏷️ CORRECTION: Pré-sélection de la catégorie lors de l'édition
+    if (achatData.idcategorie) {
+        document.getElementById('achat-categorie-pieces').value = achatData.idcategorie;
+        console.log('✅ Catégorie pré-sélectionnée:', achatData.idcategorie);
+    }
     if (achatData.reference) {
         document.getElementById('achat-reference').value = achatData.reference;
     }

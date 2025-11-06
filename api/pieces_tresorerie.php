@@ -425,10 +425,12 @@ function getAchat($db, $id) {
         throw new Exception('ID de l\'achat requis');
     }
     
-    $sql = "SELECT p.*, t.raison_sociale as tiers_libelle, c.name as compte_libelle
+    $sql = "SELECT p.*, t.raison_sociale as tiers_libelle, c.name as compte_libelle,
+                   cat.id as idcategorie, cat.name as categorie_libelle
             FROM pieces_tresorerie p
             LEFT JOIN tiers t ON p.CleTiers = t.id
             LEFT JOIN comptes c ON p.CleCompte = c.id
+            LEFT JOIN categories cat ON p.idcategorie = cat.id
             WHERE p.CleDocument = ? AND p.CleTypeDocument = 'facture_achat'";
     
     $stmt = $db->prepare($sql);
@@ -455,7 +457,7 @@ function updateAchat($db, $data) {
                 Label = ?, Date = ?, DateEcheance = ?, MontantHT = ?, 
                 TauxTVA = ?, TotalTVA = ?, MontantTTC = ?, Remise = ?, Timbre = ?,
                 Payement = ?, Note = ?, Reference = ?, MotsCles = ?,
-                CleCompte = ?, CleTiers = ?, LastModifiedDate = CURRENT_TIMESTAMP
+                CleCompte = ?, CleTiers = ?, idcategorie = ?, LastModifiedDate = CURRENT_TIMESTAMP
                 WHERE CleDocument = ? AND CleTypeDocument = 'facture_achat'";
         
         $stmt = $db->prepare($sql);
@@ -476,6 +478,7 @@ function updateAchat($db, $data) {
             $data['MotsCles'],
             $data['CleCompte'],
             $data['CleTiers'],
+            $data['idcategorie'], // Ajout de la catégorie dans la mise à jour
             $data['CleDocument']
         ]);
         
@@ -742,6 +745,7 @@ function ensurePiecesTresorerieTable($db) {
         document3 varchar(255),
         document4 varchar(255),
         document5 varchar(255),
+        idcategorie uuid,
         createdat timestamp DEFAULT CURRENT_TIMESTAMP,
         lastmodifieddate timestamp DEFAULT CURRENT_TIMESTAMP,
         CONSTRAINT pieces_tresorerie_pkey PRIMARY KEY (cledocument),
@@ -751,6 +755,10 @@ function ensurePiecesTresorerieTable($db) {
             ON DELETE NO ACTION,
         CONSTRAINT pieces_tresorerie_cletiers_fkey FOREIGN KEY (cletiers)
             REFERENCES tiers (id) MATCH SIMPLE
+            ON UPDATE NO ACTION
+            ON DELETE NO ACTION,
+        CONSTRAINT pieces_tresorerie_idcategorie_fkey FOREIGN KEY (idcategorie)
+            REFERENCES categories (id) MATCH SIMPLE
             ON UPDATE NO ACTION
             ON DELETE NO ACTION,
         CONSTRAINT pieces_tresorerie_montants_positifs CHECK (montantht >= 0::numeric AND totaltva >= 0::numeric AND montantttc >= 0::numeric),
