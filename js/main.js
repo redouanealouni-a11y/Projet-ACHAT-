@@ -8458,8 +8458,8 @@ function collectAchatData() {
         Date: document.getElementById('achat-date-facture')?.value,
         DateEcheance: document.getElementById('achat-date-echeance')?.value,
         
-        // ✅ CORRECTION: COLLECTE DE LA CATÉGORIE (ID et NOM)
-        categorie_id: categorieValue,
+        // ✅ CORRECTION: COLLECTE DE LA CATÉGORIE (ID et NOM) - Nom de clé corrigé pour PHP
+        idcategorie: categorieValue,
         categorie_text: categorieSelect?.options[categorieSelect?.selectedIndex]?.text || '',
         
         // Détails financiers
