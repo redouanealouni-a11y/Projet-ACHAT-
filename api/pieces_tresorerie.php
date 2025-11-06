@@ -84,6 +84,11 @@ function handleGet($db, $action) {
  * Gestion des requêtes POST
  */
 function handlePost($db, $input, $action) {
+    // ✅ CORRECTION: Log de debug des données reçues
+    error_log("🔍 [HANDLE_POST] Action: $action");
+    error_log("🔍 [HANDLE_POST] Données reçues: " . json_encode($input));
+    error_log("🔍 [HANDLE_POST] idcategorie dans input: " . ($input['idcategorie'] ?? 'NON TROUVÉ'));
+    
     switch ($action) {
         case 'create_achat':
             createAchat($db, $input);
@@ -679,7 +684,9 @@ function normalizeAchatData($input) {
         'date' => ['Date', 'date'],
         'dateecheance' => ['DateEcheance', 'dateecheance'],
         'datepaiement' => ['DatePaiement', 'datepaiement'],
-        'cletypedocument' => ['CleTypeDocument', 'cletypedocument']
+        'cletypedocument' => ['CleTypeDocument', 'cletypedocument'],
+        // ✅ CORRECTION: Ajout du mapping pour idcategorie
+        'idcategorie' => ['idcategorie', 'categorie_id', 'categorie_text']
     ];
     
     foreach ($fieldMapping as $normalizedField => $legacyFields) {
@@ -697,6 +704,10 @@ function normalizeAchatData($input) {
     $normalized['date'] = $normalized['date'] ?? date('Y-m-d');
     $normalized['payement'] = $normalized['payement'] ?? 'especes';
     $normalized['tauxtva'] = $normalized['tauxtva'] ?? 0;
+    
+    // ✅ CORRECTION: Log de debug pour idcategorie
+    error_log("🔍 [NORMALIZE] idcategorie reçu: " . ($input['idcategorie'] ?? 'NON TROUVÉ'));
+    error_log("🔍 [NORMALIZE] idcategorie normalisé: " . ($normalized['idcategorie'] ?? 'NULL'));
     
     return $normalized;
 }
