@@ -211,7 +211,7 @@ function createPiece($db, $data) {
             $idcategorie = null; // Forcer à NULL pour éviter l'erreur SQL
         }
         
-        // Vérifier si l'ID existe réellement dans la base
+        // Vérifier si l'ID existe réellement dans la base (ID numérique ou UUID)
         if ($idcategorie && !empty($idcategorie)) {
             try {
                 $stmt = $db->prepare("SELECT id FROM categories_pieces_achat WHERE id = ? AND actif = true");

@@ -114,12 +114,12 @@ async function loadCategoriesForAchat() {
         defaultOption.textContent = 'Sélectionner une catégorie';
         select.appendChild(defaultOption);
         
-        // ✅ CORRECTION: Ajouter seulement les catégories actives avec UUIDs valides
+        // ✅ CORRECTION: Ajouter seulement les catégories actives avec IDs valides (numériques ou UUIDs)
         let categoriesValides = 0;
         response.data.forEach(categorie => {
-            if (categorie.actif && categorie.id && categorie.id.length > 20) {
+            if (categorie.actif && categorie.id) {
                 const option = document.createElement('option');
-                option.value = categorie.id;  // UUID de la base
+                option.value = categorie.id;  // ID numérique ou UUID de la base
                 option.textContent = categorie.nom + (categorie.code ? ` (${categorie.code})` : '');
                 select.appendChild(option);
                 categoriesValides++;
@@ -133,7 +133,7 @@ async function loadCategoriesForAchat() {
         }
         
         console.log(`✅ [CORRECTION] ${categoriesValides} catégories chargées avec succès depuis la base`);
-        console.log('✅ [CORRECTION] ID de catégories:', response.data.filter(c => c.actif && c.id && c.id.length > 20).map(c => c.id));
+        console.log('✅ [CORRECTION] ID de catégories:', response.data.filter(c => c.actif && c.id).map(c => c.id));
         
         // ✅ CORRECTION: Vérifier le contenu du select après chargement
         setTimeout(() => {
@@ -839,13 +839,17 @@ function verifyCategoriesBeforeSubmit() {
         return false;
     }
     
-    if (selectedValue.length < 20) {
-        console.error('❌ [VERIFICATION] ID de catégorie trop court:', selectedValue);
+    // ✅ CORRECTION: Accepter les IDs numériques ET les UUIDs
+    const isNumeric = /^\d+$/.test(selectedValue);
+    const isUUID = selectedValue.length >= 20 && /^[0-9a-f-]+$/i.test(selectedValue);
+    
+    if (!isNumeric && !isUUID) {
+        console.error('❌ [VERIFICATION] Format ID de catégorie invalide:', selectedValue);
         showNotification('❌ ID de catégorie invalide - Rechargez la page', 'error');
         return false;
     }
     
-    console.log('✅ [VERIFICATION] Catégorie OK:', selectedValue);
+    console.log('✅ [VERIFICATION] Catégorie OK:', selectedValue, '(Format:', isNumeric ? 'numérique' : 'UUID', ')');
     return true;
 }
 
