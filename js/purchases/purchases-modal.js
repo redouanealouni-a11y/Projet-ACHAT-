@@ -46,6 +46,14 @@ function openAchatModal(achatId = null) {
         btnUpdate.style.display = 'inline-block';
         editingId = achatId; // Stocker l'ID pour la sauvegarde
         
+        // ✅ CORRECTION: Validation ID et log de debug
+        if (!editingId) {
+            console.error('❌ [MODAL] Aucun ID fourni pour mode édition');
+            showNotification('Erreur: ID de modification manquant', 'error');
+            return;
+        }
+        console.log('✅ [MODAL] Mode édition activé avec ID:', editingId);
+        
         // 🔄 CORRECTION: Charger d'abord les listes déroulantes, puis les données
         console.log('🔄 Mode édition: chargement des listes puis des données...');
         loadAchatDropdowns().then(() => {
