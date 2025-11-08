@@ -489,16 +489,25 @@ function getAchat($db, $id) {
  * Mettre à jour un achat
  */
 function updateAchat($db, $data) {
+    // ✅ CORRECTION: Debug complet au début
+    error_log("🔍 [UPDATE_ACHAT] Données reçues: " . json_encode($data));
+    
     // ✅ CORRECTION: Normaliser d'abord les données d'entrée (comme createAchat)
     $data = normalizeAchatData($data);
     
-    // Vérifier que l'ID est présent (après normalisation)
-    if (!isset($data['cledocument']) && !isset($data['CleDocument'])) {
-        throw new Exception('ID de l\'achat requis');
-    }
+    error_log("🔍 [UPDATE_ACHAT] Données normalisées: " . json_encode($data));
     
-    // Utiliser l'ID normalisé
-    $id = $data['cledocument'] ?? $data['CleDocument'] ?? null;
+    // ✅ CORRECTION: Vérification ID élargie
+    $id = $data['cledocument'] ?? $data['CleDocument'] ?? $data['id'] ?? null;
+    
+    error_log("🔑 [UPDATE_ACHAT] ID extrait: " . ($id ?? 'NULL'));
+    
+    // Vérifier que l'ID est présent (après normalisation)
+    if (!$id) {
+        $errorMsg = "ID de l'achat requis. Données disponibles: " . json_encode($data);
+        error_log("❌ [UPDATE_ACHAT] " . $errorMsg);
+        throw new Exception($errorMsg);
+    }
     
     try {
         error_log("🔄 [UPDATE_ACHAT] Données normalisées: " . json_encode($data));
@@ -743,7 +752,10 @@ function normalizeAchatData($input) {
         'datepaiement' => ['DatePaiement', 'datepaiement'],
         'cletypedocument' => ['CleTypeDocument', 'cletypedocument'],
         // ✅ CORRECTION: Ajout du mapping pour idcategorie
-        'idcategorie' => ['idcategorie', 'categorie_id', 'categorie_text']
+        'idcategorie' => ['idcategorie', 'categorie_id', 'categorie_text'],
+        // ✅ CORRECTION: Ajout du mapping pour cledocument (CRITIQUE)
+        'cledocument' => ['cledocument', 'ClDocument', 'CleDocument', 'id'],
+        'id' => ['id', 'cledocument', 'ClDocument', 'CleDocument']
     ];
     
     foreach ($fieldMapping as $normalizedField => $legacyFields) {
