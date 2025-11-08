@@ -418,30 +418,71 @@ function getEnregistrements($db) {
 }
 
 /**
- * Récupérer un achat par ID
+ * Récupérer un achat par ID (VERSION ROBUSTE)
  */
 function getAchat($db, $id) {
     if (!$id) {
         throw new Exception('ID de l\'achat requis');
     }
     
-    $sql = "SELECT p.*, t.raison_sociale as tiers_libelle, c.name as compte_libelle,
-                   cat.id as idcategorie, cat.name as categorie_libelle
-            FROM pieces_tresorerie p
-            LEFT JOIN tiers t ON p.CleTiers = t.id
-            LEFT JOIN comptes c ON p.CleCompte = c.id
-            LEFT JOIN categories cat ON p.idcategorie = cat.id
-            WHERE p.CleDocument = ? AND p.CleTypeDocument = 'facture_achat'";
-    
-    $stmt = $db->prepare($sql);
-    $stmt->execute([$id]);
-    $achat = $stmt->fetch(PDO::FETCH_ASSOC);
-    
-    if (!$achat) {
-        throw new Exception('Achat non trouvé');
+    try {
+        // Version 1: Requête standard (si les types correspondent)
+        $sql = "SELECT p.*, t.raison_sociale as tiers_libelle, c.name as compte_libelle,
+                       cat.id as idcategorie, cat.nom as categorie_libelle
+                FROM pieces_tresorerie p
+                LEFT JOIN tiers t ON p.CleTiers = t.id
+                LEFT JOIN comptes c ON p.CleCompte = c.id
+                LEFT JOIN categories_pieces_achat cat ON p.idcategorie = cat.id
+                WHERE p.CleDocument = ? AND p.CleTypeDocument = 'facture_achat'";
+        
+        $stmt = $db->prepare($sql);
+        $stmt->execute([$id]);
+        $achat = $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        if (!$achat) {
+            throw new Exception('Achat non trouvé');
+        }
+        
+        echo json_encode(['success' => true, 'data' => $achat]);
+        return;
+        
+    } catch (Exception $e) {
+        // Version 2: Avec CAST explicite si erreur de type
+        if (strpos($e->getMessage(), 'operator does not exist') !== false) {
+            error_log("🔄 [getAchat] Tentative avec CAST explicite en raison de l'erreur de type");
+            
+            try {
+                $sql = "SELECT p.*, t.raison_sociale as tiers_libelle, c.name as compte_libelle,
+                               cat.id as idcategorie, cat.nom as categorie_libelle
+                        FROM pieces_tresorerie p
+                        LEFT JOIN tiers t ON p.CleTiers = t.id
+                        LEFT JOIN comptes c ON p.CleCompte = c.id
+                        LEFT JOIN categories_pieces_achat cat ON p.idcategorie::text = cat.id::text
+                        WHERE p.CleDocument = ? AND p.CleTypeDocument = 'facture_achat'";
+                
+                $stmt = $db->prepare($sql);
+                $stmt->execute([$id]);
+                $achat = $stmt->fetch(PDO::FETCH_ASSOC);
+                
+                if (!$achat) {
+                    throw new Exception('Achat non trouvé');
+                }
+                
+                // Ajouter un avertissement dans la réponse
+                $achat['_warning'] = 'Type cast appliqué - vérifier la cohérence des types de données';
+                
+                echo json_encode(['success' => true, 'data' => $achat]);
+                return;
+                
+            } catch (Exception $e2) {
+                error_log("❌ [getAchat] Échec même avec CAST: " . $e2->getMessage());
+                throw new Exception('Erreur lors de la récupération des données: ' . $e2->getMessage());
+            }
+        } else {
+            // Autre type d'erreur
+            throw $e;
+        }
     }
-    
-    echo json_encode(['success' => true, 'data' => $achat]);
 }
 
 /**
@@ -758,7 +799,7 @@ function ensurePiecesTresorerieTable($db) {
             ON UPDATE NO ACTION
             ON DELETE NO ACTION,
         CONSTRAINT pieces_tresorerie_idcategorie_fkey FOREIGN KEY (idcategorie)
-            REFERENCES categories (id) MATCH SIMPLE
+            REFERENCES categories_pieces_achat (id) MATCH SIMPLE
             ON UPDATE NO ACTION
             ON DELETE NO ACTION,
         CONSTRAINT pieces_tresorerie_montants_positifs CHECK (montantht >= 0::numeric AND totaltva >= 0::numeric AND montantttc >= 0::numeric),
