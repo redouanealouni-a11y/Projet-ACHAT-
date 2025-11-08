@@ -36,9 +36,10 @@ async function saveAchat(continueAfter = false) {
         // ✅ CORRECTION: URL relative sans préfixe baba/ (déjà dans l'URL de base)
         const isEdit = editingId !== null;
         const url = isEdit ? `pieces_tresorerie.php?action=update_achat&id=${editingId}` : 'pieces_tresorerie.php?action=create_achat';
-        const method = 'POST';
+        const method = 'PUT'; // ✅ CORRECTION: Utiliser PUT pour la mise à jour
         
         console.log(`${isEdit ? '✏️ Modification' : '➕ Ajout'} achat via ${method} ${url}`);
+        console.log('🔑 ID de édition:', editingId);
         
         // ✅ CORRECTION: Utiliser les noms exacts des colonnes de la base de données
         const pieceData = {
@@ -67,9 +68,10 @@ async function saveAchat(continueAfter = false) {
             timbre: formData.timbre || 0
         };
         
-        // ✅ CORRECTION: Ajouter l'ID pour la mise à jour
+        // ✅ CORRECTION: Ajouter l'ID pour la mise à jour (nom correct selon schéma DB)
         if (isEdit) {
-            pieceData.ClDocument = editingId;
+            pieceData.cledocument = editingId;
+            console.log('🔑 ID de mise à jour ajouté:', editingId);
         }
         
         console.log('📊 Données pour pièce de trésorerie:', pieceData);

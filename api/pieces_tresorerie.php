@@ -489,48 +489,61 @@ function getAchat($db, $id) {
  * Mettre à jour un achat
  */
 function updateAchat($db, $data) {
-    if (!isset($data['CleDocument'])) {
+    // ✅ CORRECTION: Normaliser d'abord les données d'entrée (comme createAchat)
+    $data = normalizeAchatData($data);
+    
+    // Vérifier que l'ID est présent (après normalisation)
+    if (!isset($data['cledocument']) && !isset($data['CleDocument'])) {
         throw new Exception('ID de l\'achat requis');
     }
     
+    // Utiliser l'ID normalisé
+    $id = $data['cledocument'] ?? $data['CleDocument'] ?? null;
+    
     try {
+        error_log("🔄 [UPDATE_ACHAT] Données normalisées: " . json_encode($data));
+        error_log("🔄 [UPDATE_ACHAT] ID pour mise à jour: $id");
+        
         $sql = "UPDATE pieces_tresorerie SET 
-                Label = ?, Date = ?, DateEcheance = ?, MontantHT = ?, 
-                TauxTVA = ?, TotalTVA = ?, MontantTTC = ?, Remise = ?, Timbre = ?,
-                Payement = ?, Note = ?, Reference = ?, MotsCles = ?,
-                CleCompte = ?, CleTiers = ?, idcategorie = ?, LastModifiedDate = CURRENT_TIMESTAMP
-                WHERE CleDocument = ? AND CleTypeDocument = 'facture_achat'";
+                label = ?, date = ?, dateecheance = ?, montantht = ?, 
+                tauxtva = ?, totaltva = ?, montantttc = ?, remise = ?, timbre = ?,
+                payement = ?, note = ?, reference = ?, noteinterne = ?,
+                clecompte = ?, cletiers = ?, idcategorie = ?, lastmodifieddate = CURRENT_TIMESTAMP
+                WHERE cledocument = ? AND cletypedocument = 'facture_achat'";
         
         $stmt = $db->prepare($sql);
         
         $result = $stmt->execute([
-            $data['Label'],
-            $data['Date'],
-            $data['DateEcheance'],
-            $data['MontantHT'],
-            $data['TauxTVA'],
-            $data['TotalTVA'],
-            $data['MontantTTC'],
-            $data['Remise'],
-            $data['Timbre'],
-            $data['Payement'],
-            $data['Note'],
-            $data['Reference'],
-            $data['MotsCles'],
-            $data['CleCompte'],
-            $data['CleTiers'],
-            $data['idcategorie'], // Ajout de la catégorie dans la mise à jour
-            $data['CleDocument']
+            $data['label'],
+            $data['date'],
+            $data['dateecheance'],
+            $data['montantht'],
+            $data['tauxtva'],
+            $data['totaltva'],
+            $data['montantttc'],
+            $data['remise'],
+            $data['timbre'],
+            $data['payement'],
+            $data['note'],
+            $data['reference'],
+            $data['noteinterne'],
+            $data['clecompte'],
+            $data['cletiers'],
+            $data['idcategorie'], // Catégorie de l'achat
+            $id
         ]);
         
-        if ($result) {
+        if ($result && $stmt->rowCount() > 0) {
+            error_log("✅ [UPDATE_ACHAT] Mise à jour réussie pour ID: $id");
             echo json_encode(['success' => true, 'message' => 'Achat mis à jour avec succès']);
         } else {
-            throw new Exception('Erreur lors de la mise à jour');
+            error_log("⚠️ [UPDATE_ACHAT] Aucune ligne mise à jour pour ID: $id");
+            throw new Exception('Aucun achat trouvé avec cet ID ou aucune modification effectuée');
         }
         
     } catch (Exception $e) {
-        throw new Exception('Erreur: ' . $e->getMessage());
+        error_log("❌ [UPDATE_ACHAT] Erreur: " . $e->getMessage());
+        throw new Exception('Erreur lors de la mise à jour: ' . $e->getMessage());
     }
 }
 
