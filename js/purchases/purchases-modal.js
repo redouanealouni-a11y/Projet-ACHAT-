@@ -46,17 +46,24 @@ function openAchatModal(achatId = null) {
         btnUpdate.style.display = 'inline-block';
         editingId = achatId; // Stocker l'ID pour la sauvegarde
         
-        // Charger les données de l'achat
-        loadAchatForEdit(achatId);
+        // 🔄 CORRECTION: Charger d'abord les listes déroulantes, puis les données
+        console.log('🔄 Mode édition: chargement des listes puis des données...');
+        loadAchatDropdowns().then(() => {
+            // Attendre que les dropdowns soient chargés avant de pré-remplir
+            setTimeout(() => {
+                loadAchatForEdit(achatId);
+            }, 500); // Petit délai pour laisser le temps au DOM de se mettre à jour
+        });
     } else {
         // Mode ajout
         btnSave.style.display = 'inline-block';
         btnUpdate.style.display = 'none';
         editingId = null;
+        
+        // 🔄 Mode ajout: charger les listes puis afficher la modal
+        console.log('🔄 Mode ajout: chargement des listes...');
+        loadAchatDropdowns();
     }
-    
-    // Charger les listes déroulantes
-    loadAchatDropdowns();
     
     // Afficher la modal
     modal.style.display = 'block';
@@ -210,18 +217,37 @@ async function loadAchatForEdit(achatId) {
     try {
         console.log('🔄 Chargement des données d\'achat pour édition:', achatId);
         
+        // Vérifier que les dropdowns sont chargés
+        const categorieSelect = document.getElementById('achat-categorie-pieces');
+        const fournisseurSelect = document.getElementById('achat-fournisseur');
+        
+        if (!categorieSelect || !fournisseurSelect) {
+            console.error('❌ Éléments dropdown non trouvés dans le DOM');
+            throw new Error('Éléments dropdown non trouvés');
+        }
+        
+        console.log('✅ Éléments dropdown trouvés');
+        console.log('📊 Nombre d\'options catégorie:', categorieSelect.options.length);
+        console.log('📊 Nombre d\'options fournisseur:', fournisseurSelect.options.length);
+        
         // Utiliser l'API pieces_tresorerie.php pour récupérer les données
+        console.log('🌐 Appel API:', `pieces_tresorerie.php?action=get_achat&id=${achatId}`);
         const response = await apiCall(`pieces_tresorerie.php?action=get_achat&id=${achatId}`);
         
         if (response.success && response.data) {
             const achat = response.data;
             console.log('✅ Données d\'achat chargées:', achat);
+            console.log('📋 ID Catégorie reçu:', achat.idcategorie);
+            console.log('📋 ID Fournisseur reçu:', achat.cletiers);
+            
+            // Petit délai pour s'assurer que les dropdowns sont complètement chargés
+            await new Promise(resolve => setTimeout(resolve, 100));
             
             // Remplir le formulaire avec les données existantes
             prefillAchatForm(achat);
             console.log('✅ Formulaire pré-rempli pour modification');
         } else {
-            throw new Error('Achat non trouvé');
+            throw new Error('Achat non trouvé dans la réponse API');
         }
     } catch (error) {
         console.error('❌ Erreur lors du chargement des données achat:', error);
@@ -238,12 +264,36 @@ function prefillAchatForm(achatData) {
     
     // Informations principales (mapping avec la table pieces_tresorerie)
     if (achatData.cletiers) {
-        document.getElementById('achat-fournisseur').value = achatData.cletiers;
+        const fournisseurElement = document.getElementById('achat-fournisseur');
+        if (fournisseurElement) {
+            fournisseurElement.value = achatData.cletiers;
+            console.log('✅ Fournisseur pré-sélectionné:', achatData.cletiers, '(', achatData.tiers_libelle || 'nom non disponible', ')');
+        } else {
+            console.error('❌ Élément fournisseur non trouvé');
+        }
+    } else {
+        console.log('⚠️ Aucun fournisseur dans les données');
     }
+    
     // 🏷️ CORRECTION: Pré-sélection de la catégorie lors de l'édition
     if (achatData.idcategorie) {
-        document.getElementById('achat-categorie-pieces').value = achatData.idcategorie;
-        console.log('✅ Catégorie pré-sélectionnée:', achatData.idcategorie);
+        const categorieElement = document.getElementById('achat-categorie-pieces');
+        if (categorieElement) {
+            categorieElement.value = achatData.idcategorie;
+            console.log('✅ Catégorie pré-sélectionnée:', achatData.idcategorie, '(', achatData.categorie_libelle || 'nom non disponible', ')');
+            
+            // Vérifier que l'option existe dans le select
+            const option = categorieElement.querySelector(`option[value="${achatData.idcategorie}"]`);
+            if (option) {
+                console.log('✅ Option catégorie trouvée dans le dropdown');
+            } else {
+                console.warn('⚠️ Option catégorie NON TROUVÉE dans le dropdown. Dropdown peut ne pas être encore chargé.');
+            }
+        } else {
+            console.error('❌ Élément catégorie non trouvé');
+        }
+    } else {
+        console.log('⚠️ Aucune catégorie dans les données');
     }
     if (achatData.reference) {
         document.getElementById('achat-reference').value = achatData.reference;
